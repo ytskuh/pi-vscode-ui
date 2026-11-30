@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Rebased on upstream FrostPi 0.17.1 (1341fed), which merged this fork's pull request #20 (link opening and copying) with the maintainer's changes; the fork's own copy of it is dropped. New beyond 0.17.13: `frostpi.composer.sendOnEnter` sends prompts with Enter (off by default); **FrostPi: Close Session** closes a session from the command palette, and closing one always asks with its name; restart commands say they restart Pi processes; tool interruptions show as stopped rather than failed; cache-miss notices follow Pi 1.6.1's renamed `notices.cacheMisses` setting.
+- The readmes follow upstream's shorter reference, which no longer has the session tab and turn folding sections.
+
 ## [0.17.13] - 2026-11-27
 
 ### Fixed

@@ -93,6 +93,7 @@
     "onCommand:frostpi.newTemporarySessionInEditorTab",
     "onCommand:frostpi.renameSession",
     "onCommand:frostpi.stopSession",
+    "onCommand:frostpi.closeSession",
     "onCommand:frostpi.deleteSession",
     "onCommand:frostpi.toggleRunningTurnCollapse",
     "onCommand:frostpi.resumeSession",
@@ -173,6 +174,11 @@
         "icon": "$(debug-stop)"
       },
       {
+        "command": "frostpi.closeSession",
+        "title": "FrostPi: Close Session",
+        "icon": "$(close)"
+      },
+      {
         "command": "frostpi.deleteSession",
         "title": "FrostPi: Delete Session",
         "icon": "$(trash)"
@@ -210,12 +216,12 @@
       },
       {
         "command": "frostpi.restartSession",
-        "title": "FrostPi: Restart Current Session",
+        "title": "FrostPi: Restart Pi Process",
         "icon": "$(debug-restart)"
       },
       {
         "command": "frostpi.restartAllSessions",
-        "title": "FrostPi: Restart All Sessions"
+        "title": "FrostPi: Restart All Pi Processes"
       },
       {
         "command": "frostpi.configureProxy",
@@ -346,6 +352,12 @@
           "default": false,
           "scope": "resource",
           "description": "Closing a session's editor tab also closes the session: its Pi process stops and it leaves the session list, as Close session in the list does. Pi's session file is kept, so Resume session can reopen it. When off, the session keeps running in the sidebar."
+        },
+        "frostpi.composer.sendOnEnter": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Send the prompt with Enter instead of inserting a newline. Shift+Enter inserts a newline. Ctrl+Enter or Cmd+Enter sends in either mode."
         },
         "frostpi.composer.streamingBehavior": {
           "type": "string",
