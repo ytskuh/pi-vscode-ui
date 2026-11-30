@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `frostpi.conversation.collapseRunningTurnTrace` (Focus View) now decides whether each run of consecutive tool calls and reasoning folds into one row everywhere: while a turn runs, after it ends, and inside an opened **Worked** summary. With it off, opening the summary shows every step directly instead of `N steps` rows. `frostpi.conversation.collapseTurnTrace` only decides whether a finished turn folds its work into that summary. This follows the upstream review of pull request #44.
+
+### Fixed
+
+- The steps after the last reply of a stopped turn no longer unfold when the turn ends. They sit below the turn's summary and were listed one by one, whatever the settings.
+
 ## [0.17.14] - 2026-11-30
 
 ### Changed
