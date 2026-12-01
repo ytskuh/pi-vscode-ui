@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The steps after the last reply of a stopped turn no longer unfold when the turn ends. They sit below the turn's summary and were listed one by one, whatever the settings.
+- Clicking a link to a file that is not at its path no longer lists the whole workspace. Since 0.17.8 each such click also started an `fd` run over every file, up to a minute long, whose result nothing read and which nothing stopped. The lookup now runs `fd` for that one file only. (upstream review of pull request #21)
+- `@` suggestions no longer go empty for a query that names its folder in another case than the folder has on disk, such as `@SRC/co` for `src/`, once the workspace listing is ready. This affected file systems that ignore case: Windows and default macOS volumes. (upstream review of pull request #21)
 
 ## [0.17.14] - 2026-11-30
 
