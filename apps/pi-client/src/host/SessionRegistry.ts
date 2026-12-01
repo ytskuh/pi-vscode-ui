@@ -9,7 +9,7 @@ import type { QuestionDraftSubmission } from "../shared/question-tool/questionTo
 import type { SessionRuntimeStatus, SessionSummaryView, SessionViewModel, WorkspaceViewModel } from "../shared/model/sessionViewModel.js";
 import { sameCanonicalPath } from "../core/_shared/canonicalPath.js";
 import { parseHostCommand } from "../core/sessions/hostCommands.js";
-import { SessionRuntime } from "../core/index.js";
+import { SessionRuntime, type SessionModelReference } from "../core/sessions/SessionRuntime.js";
 import type { RuntimeLogger } from "../core/diagnostics/RuntimeLogger.js";
 import { readConfiguration, readHostProxy } from "./readConfiguration.js";
 import type { ClientHost, HostEventEmitter, HostQuickPickItem } from "./clientHost.js";
@@ -76,6 +76,8 @@ export interface SessionRegistryOptions {
   sideQuestionArtifactPath?: string;
   /** Native VS Code keeps its historical fallback; Desktop restores only an explicitly saved selection. */
   restoreSelection?: "saved-or-first" | "saved-only";
+  /** Defaults to VS Code's single-folder scope; Desktop enables inheritance within its selected Project. */
+  newSessionModelInheritance?: "single-workspace-folder" | "enabled";
   /** Host metadata may associate New/Resume identities before presentation; forks name their source. */
   onSessionOpened?: (sessionId: string, sourceSessionId?: string) => void;
 }
@@ -102,6 +104,7 @@ export class SessionRegistry {
   readonly #questionToolArtifactPath: string | undefined;
   readonly #sideQuestionArtifactPath: string | undefined;
   readonly #restoreOnlySavedSelection: boolean;
+  readonly #newSessionModelInheritance: NonNullable<SessionRegistryOptions["newSessionModelInheritance"]>;
   readonly #onSessionOpened: SessionRegistryOptions["onSessionOpened"];
 
   #activeSessionId: string | null = null;
@@ -135,6 +138,7 @@ export class SessionRegistry {
     this.#questionToolArtifactPath = options.questionToolArtifactPath;
     this.#sideQuestionArtifactPath = options.sideQuestionArtifactPath;
     this.#restoreOnlySavedSelection = options.restoreSelection === "saved-only";
+    this.#newSessionModelInheritance = options.newSessionModelInheritance ?? "single-workspace-folder";
     this.#onSessionOpened = options.onSessionOpened;
     this.#changeEmitter = host.createEventEmitter<void>();
     this.#toastEmitter = host.createEventEmitter<RegistryToast>();
@@ -223,6 +227,11 @@ export class SessionRegistry {
 
   async createSession(ephemeral = false, options: CreateSessionOptions = {}): Promise<string | undefined> {
     return this.#withSessionCreation(async () => {
+      const canInheritModel = this.#newSessionModelInheritance === "enabled"
+        || this.#host.workspace.getWorkspaceFolders().length === 1;
+      const sourceId = options.workingDirectoryOf ?? this.#activeSessionId;
+      const source = sourceId ? this.#runtimes.get(sourceId) : undefined;
+      const inheritedModel = canInheritModel ? source?.view.model ?? undefined : undefined;
       const inherited = options.workingDirectoryOf
         ? await this.#workingDirectoryOfSession(options.workingDirectoryOf)
         : undefined;
@@ -235,7 +244,7 @@ export class SessionRegistry {
         directory = await this.#pickSessionWorkingDirectory(discovery.directories);
       }
       if (!directory) return undefined;
-      return this.#createSessionInDirectory(directory, ephemeral, undefined, options);
+      return this.#createSessionInDirectory(directory, ephemeral, undefined, options, inheritedModel);
     });
   }
 
@@ -328,6 +337,7 @@ export class SessionRegistry {
     ephemeral: boolean,
     customArguments?: readonly string[],
     options: CreateSessionOptions = {},
+    inheritedModel?: SessionModelReference,
   ): Promise<string> {
     this.#assertOpen();
     const preserveSidebar = options.selection === "preserve-sidebar-selection";
@@ -358,7 +368,7 @@ export class SessionRegistry {
     } catch (error) {
       presentationError = error;
     }
-    await this.#startRuntime(runtime, true);
+    await this.#startRuntime(runtime, true, inheritedModel);
     if (presentationError) throw presentationError instanceof Error ? presentationError : new Error("The new session could not be presented.", { cause: presentationError });
     return id;
   }
@@ -976,7 +986,11 @@ export class SessionRegistry {
     );
   }
 
-  async #startRuntime(runtime: SessionRuntime, workingDirectoryValidated = false): Promise<void> {
+  async #startRuntime(
+    runtime: SessionRuntime,
+    workingDirectoryValidated = false,
+    inheritedModel?: SessionModelReference,
+  ): Promise<void> {
     this.#assertOpen();
     const pending = this.#startJobs.get(runtime.id);
     if (pending) return pending;
@@ -988,7 +1002,7 @@ export class SessionRegistry {
     const job = this.#startQueue.catch(() => undefined).then(async () => {
       if (this.#disposed || this.#runtimes.get(runtime.id) !== runtime) return;
       try {
-        await runtime.start(sessionFile);
+        await runtime.start(sessionFile, inheritedModel);
         if (sessionFile) void this.#queueHistory(runtime, false).catch(() => undefined);
       } catch (error) {
         if (this.#runtimes.get(runtime.id) !== runtime) return;
