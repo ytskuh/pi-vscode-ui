@@ -6,9 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- From upstream `main` (b5b24e9, after 0.17.1), merged in: a new chat, saved or temporary, starts on the model of the session it was created from instead of Pi's default. **New** in the sidebar takes the selected session's model, and a new Session Tab takes its source tab's. This applies when the workspace has one folder; a multi-root workspace keeps Pi's default. Resumed chats, custom launches, and launches with `--model`, `--provider` or `--api-key` among the Pi arguments are unaffected. If Pi rejects the model, the chat starts on Pi's own choice. (upstream [#28](https://github.com/frostime/pi-vscode-ui/pull/28))
+
 ### Changed
 
-- `frostpi.conversation.collapseRunningTurnTrace` (Focus View) now decides whether each run of consecutive tool calls and reasoning folds into one row everywhere: while a turn runs, after it ends, and inside an opened **Worked** summary. With it off, opening the summary shows every step directly instead of `N steps` rows. `frostpi.conversation.collapseTurnTrace` only decides whether a finished turn folds its work into that summary. This follows the upstream review of pull request #44.
+- `frostpi.conversation.collapseRunningTurnTrace` (Focus View) now decides whether each run of consecutive tool calls and reasoning folds into one row everywhere: while a turn runs, after it ends, and inside an opened **Worked** summary. With it off, opening the summary shows every step directly instead of `N steps` rows. `frostpi.conversation.collapseTurnTrace` only decides whether a finished turn folds its work into that summary. Upstream merged this, with the fix below, as pull request #44.
 
 ### Fixed
 
