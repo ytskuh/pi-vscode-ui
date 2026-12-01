@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.15] - 2026-12-01
+
 ### Added
 
 - From upstream `main` (b5b24e9, after 0.17.1), merged in: a new chat, saved or temporary, starts on the model of the session it was created from instead of Pi's default. **New** in the sidebar takes the selected session's model, and a new Session Tab takes its source tab's. This applies when the workspace has one folder; a multi-root workspace keeps Pi's default. Resumed chats, custom launches, and launches with `--model`, `--provider` or `--api-key` among the Pi arguments are unaffected. If Pi rejects the model, the chat starts on Pi's own choice. (upstream [#28](https://github.com/frostime/pi-vscode-ui/pull/28))
