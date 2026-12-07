@@ -10,7 +10,6 @@ export interface SettingPresentation {
   unit?: string;
   scale?: number;
   placeholder?: string;
-  unavailable?: boolean;
 }
 
 export interface SettingsSection {
@@ -50,6 +49,9 @@ export const settingsPages: readonly SettingsPage[] = [
         { key: "chat.editor.fontFamily", label: "Composer & code font", description: "Default uses the UI font in Composer, and the code fallback below for code blocks.", placeholder: "default" },
         { key: "chat.editor.fontSize", label: "Composer text size", description: "Only the input editor; message text size stays separate.", unit: "px" },
         { key: "editor.fontFamily", label: "Code font fallback", description: "Used for code when Composer & code font is Default." },
+      ] },
+      { title: "Chat layout", settings: [
+        { key: "frostpi.conversation.maxWidth", label: "Content width", description: "Maximum width of the conversation content column. Accept `<percentage>%` or `<width>px`, for example 75% or 960px. Invalid values use the full-width default (100%).", placeholder: "100%" },
       ] },
     ],
   },
@@ -102,13 +104,13 @@ export const settingsPages: readonly SettingsPage[] = [
     ],
   },
   {
-    id: "advanced", title: "Advanced", icon: "settings-gear", description: "Diagnostics and feature availability.",
+    id: "advanced", title: "Advanced", icon: "settings-gear", description: "Diagnostics and notification delivery.",
     sections: [
       { title: "Diagnostics", settings: [
         { key: "frostpi.diagnostics.level", label: "Log detail level", description: "Controls diagnostic verbosity. Prompts and model content are not logged.", enumLabels: { error: "Errors only", info: "Standard", debug: "Debug" } },
       ] },
-      { title: "Availability", settings: [
-        { key: "frostpi.notifications.experimental.enabled", label: "Native notifications", description: "Not available in Desktop. This shared extension setting stays off.", unavailable: true },
+      { title: "Notifications", settings: [
+        { key: "frostpi.notifications.experimental.enabled", label: "Native notifications", description: "Notify when an agent turn completes, a session fails, or FrostPi needs your input, but only while the app is unfocused. Requires the Windows MSI installation." },
       ] },
     ],
   },

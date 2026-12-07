@@ -41,6 +41,7 @@ FrostPi keeps Pi's functional workflows available from the GUI:
 
 - Stream ordered reasoning, tool activity, command output, errors, and final responses.
 - Paste PNG, JPEG, or WebP images directly into prompts.
+- Inspect the image Pi received in a tool card’s **Images** tab; multiple images load one at a time.
 - Use `/` completion for Pi extension commands, prompt templates, skills, and FrostPi-local actions.
 - Use `@Selection`, `@CurrentFile`, and workspace paths as explicit prompt references.
 - Switch provider/model and select only thinking levels supported by the active model's Pi metadata.
@@ -49,6 +50,7 @@ FrostPi keeps Pi's functional workflows available from the GUI:
 - Display PNG, JPEG, WebP, GIF, AVIF, BMP, and SVG images in conversations; remote HTTPS images load only when clicked.
 - Review command output and tool details; open files and Git-base diffs in native VS Code editors.
 - Inspect context, token categories, tool/message counts, and estimated session cost.
+- Open the speedometer badge beside **Usage** to see the average output speed, output tokens and elapsed time. The details mark streaming estimates with `≈`.
 
 <table>
   <tr>
@@ -214,6 +216,7 @@ Proxy usernames and passwords are stored in VS Code SecretStorage instead of `se
 - `frostpi.composer.streamingBehavior`
 - `frostpi.conversation.collapseTurnTrace`
 - `frostpi.conversation.collapseRunningTurnTrace`
+- `frostpi.conversation.maxWidth`
 - `frostpi.composer.fileMentions.respectSearchExclude`
 - `frostpi.composer.fileMentions.respectIgnoreFiles`
 - `frostpi.composer.fileMentions.followSymlinks`

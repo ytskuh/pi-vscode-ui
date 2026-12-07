@@ -38,7 +38,7 @@ FrostPi 使用**你的 Pi、你的配置、你的扩展、你的模型和你的�
 
 FrostPi 致力于让 Pi 的功能性工作流都能在图形界面中使用：扩展命令、提示词模板、技能、模型选择、思考级别、Resume、`/compact`、树摘要、自定义扩展消息等。
 
-会话渲染支持有序的思考过程、工具活动、命令输出、错误、图片、包含 Mermaid 的富 Markdown、压缩记录、分支摘要以及扩展定义的自定义消息。
+会话渲染支持有序的思考过程、工具活动、命令输出、错误、图片、包含 Mermaid 的富 Markdown、压缩记录、分支摘要以及扩展定义的自定义消息。打开工具卡片的 **Images** 标签即可查看 Pi 收到的图片；多张图片按需逐张加载。
 
 <table>
   <tr>
@@ -196,6 +196,8 @@ PI_INSIDE_FROSTPI_VERSION=<extension version>
 
 ### Provider 用量
 
+点击 **Usage** 旁的速度表图标，可以查看当前或上一次回复的平均输出速度、输出 Token 数和耗时。流式输出期间的估算值以 `≈` 标记。
+
 侧栏的 **Usage** 视图展示受支持 Provider 的额度、余额和积分；当前 Provider 可用时会自动查询。
 
 该功能读取 Pi 的 `auth.json`、Provider 级 `models.json` 和 workspace Extension Host 环境。它不刷新令牌、不登录，也不读取模型级或扩展注入的认证。这些文件只在每次查询时临时读入内存；凭据不会被存储、发送到别处或记录。仅支持少数 Provider，例如 `openai-codex` 和 `opencode-go`。
@@ -225,6 +227,7 @@ FrostPi 为 Pi 子进程支持继承、VS Code、自定义和直连代理模式�
 - `frostpi.composer.streamingBehavior`
 - `frostpi.conversation.collapseTurnTrace`
 - `frostpi.conversation.collapseRunningTurnTrace`
+- `frostpi.conversation.maxWidth`
 - `frostpi.composer.fileMentions.respectSearchExclude`
 - `frostpi.composer.fileMentions.respectIgnoreFiles`
 - `frostpi.composer.fileMentions.followSymlinks`
