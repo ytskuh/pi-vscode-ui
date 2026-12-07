@@ -20,7 +20,12 @@ vi.mock("vscode", async () => {
   const disposable = { dispose() {} };
   return {
     ...vscodeStorageModule,
-    window: { ...vscodeStorageModule.window, registerWebviewViewProvider: () => disposable },
+    window: {
+      ...vscodeStorageModule.window,
+      registerWebviewViewProvider: () => disposable,
+      // Activation registers the Session Tab serializers that restore tabs after a restart.
+      registerWebviewPanelSerializer: () => disposable,
+    },
     workspace: {
       ...vscodeStorageModule.workspace,
       onDidChangeConfiguration: () => disposable,
