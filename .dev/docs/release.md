@@ -47,6 +47,18 @@ Stable publication requires the `marketplace-publish` GitHub environment:
 
 Missing configuration or failed publication fails the release. Never put tokens in Git, packages, logs or chat. Check registry pages and installation from VS Code/VSCodium after publication.
 
+### Fork-only VSIX releases
+
+For a GitHub-only release in a personal fork, use `fork-v<version>` tags. These do not match either product's `v*` publishing workflow. Keep the product version under the same authority and run the extension checks, packaging and verification above; shared changes also need `pnpm check`. Use the tested source commit for the tag and upload that exact VSIX with its SHA-256 checksum to the fork's GitHub Release. Pass the fork explicitly with `gh release create --repo <owner>/pi-vscode-ui --verify-tag --notes-file <notes-file>` and the existing tag/assets. State the fork identity and verification limits in the notes. This route publishes neither to Marketplace/Open VSX nor to the Desktop update channel. The fork keeps three kinds of branches. Installs come from the tagged releases, and a published tag is never moved:
+
+- `main` follows upstream `main` exactly and only fast-forwards (`git merge --ff-only upstream/main`). It carries no fork changes.
+- `release` is upstream `main`, then one commit per open upstream pull request, then one commit for what belongs to the fork alone (its version, changelog, this section and bundle budgets). The number of commits it is ahead of upstream therefore counts pending work. `fork-v*` tags are made on it.
+  - When upstream moves, rebuild it on the new upstream `main` and force-push it with `--force-with-lease`. A pull request upstream has merged loses its commit; commits added since the last rebuild are folded into the commit of their pull request, or into the fork commit.
+  - Between rebuilds, fixes and release preparations are ordinary commits on top.
+  - Before pushing a rebuild, check that its files differ from the previous tip only by what upstream changed, and run the extension checks.
+  - A tag stays on the commit its release was built from, so earlier tags are not ancestors of a rebuilt `release`. They keep the earlier history reachable.
+- `contrib/*` branches each carry one upstream pull request, start from `main`, and may be rebased and force-pushed when the pull request needs it. A fix made on one is cherry-picked into `release`, where the next rebuild folds it into that pull request's commit.
+
 ## Desktop packaging (Windows x64)
 
 Desktop supports an MSI for all users with in-app updates and the existing portable ZIP. Build prerequisites are in `.dev/docs/development.md` (`#product-local-work`); recipients need Node 22.19+, Pi and WebView2, with Node/Pi available to a normal desktop launch. MSI does not install those runtimes. Settings stay in `%APPDATA%/FrostPi` unless explicitly overridden; updating program files must not remove the profile or Pi history.

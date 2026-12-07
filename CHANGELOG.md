@@ -4,80 +4,211 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.17.3] - 2026-12-07
+## [Unreleased]
 
-### Added
-
-- Recall earlier prompts from the current conversation branch with Up/Down when the cursor is at the start of the Composer. Returning past the newest prompt restores the original draft. ([#52](https://github.com/frostime/pi-vscode-ui/issues/52))
+## [0.17.16] - 2026-12-07
 
 ### Changed
 
-- Make the output-speed icon smaller, soften its dial outline and increase the gap before its value to match the adjacent Usage and context indicators.
+- Includes upstream FrostPi 0.17.3 (67c4713), merged in. New beyond 0.17.15: Up and Down at the start of the Composer recall earlier prompts of the current conversation branch, and going past the newest one brings your draft back; images in tool results show under an **Images** tab in the tool card and load when viewed; a badge beside **Usage** shows the average output speed of the current or last model request; conversations in VS Code fill the width of the view instead of stopping at 960px, and the new `frostpi.conversation.maxWidth` setting (`100%` by default, for example `75%` or `960px`) caps it; model names use the free space in the Composer toolbar; and once **Usage** has been opened, the selected provider's usage refreshes five minutes after each query. Desktop also gets optional Windows notifications and sidebar session lamps that match the conversation header.
 
 ### Fixed
 
-- Match Desktop sidebar Session lamps to the conversation header: green when ready, pulsing green while running, yellow while queued, starting or stopping, and gray when stopped. Input requests retain yellow warning icons, and failures retain red error icons. Hover over a Session to see its status.
+- Two computers on the same remote folder no longer make each other's session list save fail. Both wrote the same temporary file, and the save that came second failed with a file-not-found error. (upstream review of pull request #45)
+- A session list that cannot be saved no longer stops a session from starting. With a full or read-only disk, a new session, a resumed one and switching to another session failed before Pi started. FrostPi now logs the error, warns once and carries on. (upstream review of pull request #45)
+- Closing VS Code waits for session list saves that are still running, so the last change to the list is not lost. (upstream review of pull request #45)
 
-## [0.17.2] - 2026-12-06
-
-### Added
-
-- View images from tool results inside tool cards under an **Images** tab. Normal conversation updates carry only image references; each recorded image loads on demand when viewed, and leaving **Images** or folding the card releases its resources. ([#27](https://github.com/frostime/pi-vscode-ui/pull/27))
-- Send Windows system notifications from Desktop MSI installations while the experimental `frostpi.notifications.experimental.enabled` setting is on and the window is unfocused when a turn completes, a session fails, or FrostPi waits for input. Notifications are display-only and off by default; portable installations do not register for them.
-- View the current or last model request's average output speed in a compact badge beside **Usage**, with output tokens and elapsed time in its details. The details mark streaming estimates with `≈`. ([#26](https://github.com/frostime/pi-vscode-ui/pull/26))
-- Reuse the source session's Pi provider and model when creating regular or temporary chats in a single-folder VS Code workspace or Desktop Project. New chats opened from a Session Tab use that tab's model. ([#28](https://github.com/frostime/pi-vscode-ui/pull/28))
-
-### Changed
-
-- Apply **Focus View** step grouping to finished turns and opened **Worked** summaries, not only running turns. The settings for step grouping and the finished-turn summary now work independently. ([#44](https://github.com/frostime/pi-vscode-ui/pull/44))
-- Let VS Code conversations, Composer and supporting panels fill the available Webview width instead of stopping at 960px. Desktop keeps its existing content-width limit. ([#46](https://github.com/frostime/pi-vscode-ui/pull/46))
-- Let model names use the remaining Composer toolbar space instead of a fixed text-width cap, while leaving room for adjacent controls. ([#46](https://github.com/frostime/pi-vscode-ui/pull/46))
-- Cap the conversation content column with the new `frostpi.conversation.maxWidth` setting.
-- Automatically refresh the selected provider usage after **Usage** is first opened, including while its popover is closed. Refresh waits five minutes after each query finishes; reopening keeps the selection and latest result.
-
-## [0.17.1] - 2026-11-29
+## [0.17.15] - 2026-12-01
 
 ### Added
 
-- Enable `frostpi.composer.sendOnEnter` to send prompts with Enter. It is off by default; Shift+Enter inserts a newline, and Ctrl/Cmd+Enter sends in either mode. ([#31](https://github.com/frostime/pi-vscode-ui/pull/31), [#32](https://github.com/frostime/pi-vscode-ui/issues/32))
-- Close a session from the command palette or a custom shortcut with **FrostPi: Close Session**, keeping its saved history. ([#22](https://github.com/frostime/pi-vscode-ui/issues/22))
-- Right-click a link in a message to copy it: **Copy Link Address** for a web link, **Copy Path** for a file link, which copies the full path with its line. VS Code's own **Copy** only copies selected text, so it copied nothing from a link. Desktop offers the same two actions in its own link menu, with the path resolved from the session's working directory.
+- From upstream `main` (b5b24e9, after 0.17.1), merged in: a new chat, saved or temporary, starts on the model of the session it was created from instead of Pi's default. **New** in the sidebar takes the selected session's model, and a new Session Tab takes its source tab's. This applies when the workspace has one folder; a multi-root workspace keeps Pi's default. Resumed chats, custom launches, and launches with `--model`, `--provider` or `--api-key` among the Pi arguments are unaffected. If Pi rejects the model, the chat starts on Pi's own choice. (upstream [#28](https://github.com/frostime/pi-vscode-ui/pull/28))
 
 ### Changed
 
-- Label restart commands and confirmation buttons as restarting Pi processes, not closing sessions. ([#48](https://github.com/frostime/pi-vscode-ui/pull/48))
-- Always confirm Close with the session's name and consequences, including when idle or closing an editor tab with session-close enabled. Permanent-delete fallback confirmations also name the session.
-- Require all sessions in a Desktop Project to be closed before removing the Project, instead of closing them during removal.
+- `frostpi.conversation.collapseRunningTurnTrace` (Focus View) now decides whether each run of consecutive tool calls and reasoning folds into one row everywhere: while a turn runs, after it ends, and inside an opened **Worked** summary. With it off, opening the summary shows every step directly instead of `N steps` rows. `frostpi.conversation.collapseTurnTrace` only decides whether a finished turn folds its work into that summary. Upstream merged this, with the fix below, as pull request #44.
 
 ### Fixed
 
-- Prevent Desktop from turning blank when clicking a relative directory link such as `dir/`. Directory links now use the normal local-path opener, and other links cannot navigate the application window to a different document.
-- Keep cache-miss notices in step with Pi 1.6.1, which renamed the `showCacheMissNotices` setting to `notices.cacheMisses`. FrostPi reads the new key and falls back to the old one, so the notices follow Pi whether or not Pi has already rewritten your `settings.json`.
-- Show Pi tool interruptions as stopped instead of failed, both live and when reopening the conversation. ([#51](https://github.com/frostime/pi-vscode-ui/pull/51))
-- Open a message's web link through one host path instead of both FrostPi and the VS Code Webview opener. VS Code's trust policy decides whether to ask for confirmation; trusted destinations may open directly. ([#20](https://github.com/frostime/pi-vscode-ui/pull/20))
-- Make Desktop action and session-command test fixtures portable across operating systems. ([#50](https://github.com/frostime/pi-vscode-ui/pull/50))
+- The steps after the last reply of a stopped turn no longer unfold when the turn ends. They sit below the turn's summary and were listed one by one, whatever the settings.
+- Clicking a link to a file that is not at its path no longer lists the whole workspace. Since 0.17.8 each such click also started an `fd` run over every file, up to a minute long, whose result nothing read and which nothing stopped. The lookup now runs `fd` for that one file only. (upstream review of pull request #21)
+- `@` suggestions no longer go empty for a query that names its folder in another case than the folder has on disk, such as `@SRC/co` for `src/`, once the workspace listing is ready. This affected file systems that ignore case: Windows and default macOS volumes. (upstream review of pull request #21)
 
-## [0.17.0] - 2026-11-25
-
-### Added
-
-- Start new or temporary sessions in VS Code editor tabs without changing the sidebar selection, or open existing sessions directly from the session list. Enable `frostpi.session.closeWithEditorTab` to stop Pi when its tab closes. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Rename sessions from their editor tabs or with `/name` and `/alias` in the Composer ([#13](https://github.com/frostime/pi-vscode-ui/pull/13)). FrostPi follows names set in Pi and restores saved names for sessions still labeled `New session`.
-- Use `/new` to start a conversation in place and keep the previous one available to resume. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Fork a saved message while Pi is responding, without interrupting the original reply. You can cancel the fork before it joins the session list. To keep a new fork in the list after restarting FrostPi, send a message in it or rename it. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Stop or restart Pi without closing the session or losing saved history. **Stop Pi Process** warns that queued messages will be discarded. Use `/reload` to refresh Pi extensions, skills, and other resources without restarting. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Delete a saved session without deleting its forks. VS Code tries the trash first; Desktop deletes the file permanently after confirmation. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Focus View folds tool calls and reasoning by default while a reply runs, leaving reply text visible. Afterward, open **Worked** to read interim replies without expanding every tool call. Running and finished turns have separate folding settings. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
+## [0.17.14] - 2026-11-30
 
 ### Changed
 
-- `@` file search no longer searches inside symlinked directories by default. Type the linked directory explicitly to search inside it, or set `frostpi.composer.fileMentions.followSymlinks` to `true` to include links in ordinary searches. ([#34](https://github.com/frostime/pi-vscode-ui/pull/34))
+- Includes upstream FrostPi 0.17.1 (1341fed), merged in. Upstream merged this fork's pull request #20 (link opening and copying) with the maintainer's changes, and its version replaces the fork's own. New beyond 0.17.13: `frostpi.composer.sendOnEnter` sends prompts with Enter (off by default); **FrostPi: Close Session** closes a session from the command palette, and closing one always asks with its name; restart commands say they restart Pi processes; tool interruptions show as stopped rather than failed; cache-miss notices follow Pi 1.6.1's renamed `notices.cacheMisses` setting.
+- The readmes follow upstream's shorter reference, which no longer has the session tab and turn folding sections.
+- Fork releases now come from the `release` branch, which upstream is merged into and which is never rebased. The fork's `main` only follows upstream `main`.
+
+## [0.17.13] - 2026-11-27
 
 ### Fixed
 
-- Resume sessions with their saved model and thinking level. When a prompt restarts a stopped or failed session, wait for its history to load before sending the prompt. ([#13](https://github.com/frostime/pi-vscode-ui/pull/13))
-- Keep the **Stop Response** button available when a new reply starts before the previous reply's status update arrives. Fork and `/new` now recognize that Pi is still busy. ([#24](https://github.com/frostime/pi-vscode-ui/pull/24))
-- Keep tool calls and the final answer in one turn even when a provider returns `stop` with its tool calls. ([#33](https://github.com/frostime/pi-vscode-ui/pull/33))
+- A message sent during `/compact` is no longer lost when an extension message, such as a background process notice, starts a turn before compaction ends. The waiting message showed as sent in that turn, though Pi never received it, and was not sent afterward. It now stays pending and joins that turn, or starts its own, when compaction ends.
+
+## [0.17.12] - 2026-11-25
+
+### Changed
+
+- Rebased on upstream FrostPi 0.17.0 (6a88072), which merged this fork's pull requests #24 and #34, already in this fork. New beyond 0.17.11: a fork is provisional, like a new session, so it leaves the session list when FrostPi restarts unless you have sent a message in it or renamed it; and **Stop Pi process** warns that queued messages will be discarded.
+- Tool calls that a provider ends with a normal stop reason stay in their reply's turn again: upstream merged that fix (#33), which 0.17.11 had left out.
+
+## [0.17.11] - 2026-11-25
+
+### Changed
+
+- Fork no longer stops the session you fork from. When that session was idle, the fork took over its Pi process and left it stopped, to restart when next used. Every fork now runs in a Pi process of its own, as a fork during a reply already did, and the session you forked from stays running and usable while the fork starts. The fork joins the session list only once Pi has written its own file, so nothing can close or delete it while it starts; until then the message you forked from offers **Cancel Fork**. A question an extension asks about the fork has nowhere to appear meanwhile; cancel the fork to stop waiting.
+- A fork keeps the model and thinking level of the session it came from. Pi started it on those saved at the message you forked from, or on its defaults.
+- A fork made from a session tab opens in that tab's editor group, also if you moved to another group while it started.
+- This fork is now rebased on upstream FrostPi `main` (d459535), which merged this fork's session pull request (#13) with the maintainer's changes. Beyond what the fork already had, that brings two fixes: names that Pi gives a session show as they change, and on startup a session still labelled **New session** takes the name Pi saved for it; and with `frostpi.session.closeWithEditorTab` on, closing a session tab with its × now closes the session too, where Pi used to keep running.
+- Session tabs are told apart by numbered Webview types, as upstream now does. Up to 32 open session tabs come back after VS Code restarts; a 33rd tab and beyond do not.
+- With `frostpi.conversation.collapseTurnTrace` off and Focus View on, a finished turn keeps its tool calls and reasoning folded per run instead of unfolding them all when it ends.
+
+### Fixed
+
+- The session list stays with Pi's session files on the remote machine over Remote SSH, WSL or a dev container. It was saved on the computer that opened the remote folder, so another computer showed a different list. The list kept in VS Code's workspace state is carried over on the first save.
+
+### Removed
+
+- The 0.17.9 fix that kept tool calls ending with a normal stop reason, as Gemini reports them behind an OpenAI-compatible endpoint, in one turn. It is no longer needed.
+
+## [0.17.10] - 2026-11-19
+
+### Changed
+
+- `/clear` is now `/new`, the name Pi's own terminal uses for the same `new_session` request, as in the upstream pull request. `/clear` is no longer intercepted and reaches Pi as typed.
+- A finished turn again folds its tools, reasoning and interim replies into one **Worked** summary above the final reply, with the **Reply** line that toggles it from the bottom. Inside an opened summary each run of steps stays folded. Per-run folding (Focus View) now applies to running turns only, under the renamed setting `frostpi.conversation.collapseRunningTurnTrace` and **FrostPi: Toggle Running-Turn Collapse (Focus View)**; `frostpi.conversation.focusView` is gone, so set the new key again if you had changed it.
+- The session list's stop button is now one **Stop Pi process** / **Restart Pi process** button that switches in place. **Delete session** left the session-list rows and stays in the `…` menu. The `…` menu's process entries use the same names, and the command is **FrostPi: Stop Pi Process**. The Composer's stop button is labelled **Stop response**.
+- A session file larger than 8 MiB opens on a recent preview of its current branch from the latest prompt on, instead of from the last compaction in file order. Branch here, Switch branch and Fork load the full history first. When no prompt of the current branch lies within the last 8 MiB, history waits for **Load full history** and the conversation says why, instead of loading in full on its own.
+
+### Fixed
+
+- A turn that Pi started right after the previous one settled, such as a queued follow-up, could show as finished while it was still running, and a Fork chosen then could end its reply. A state read before that turn started is no longer applied.
+
+### Removed
+
+- `/rewind`. Use **Branch here** on the prompt in the conversation, which does the same.
+
+## [0.17.9] - 2026-11-19
+
+### Changed
+
+- An extension's message that arrives during a run of tool calls, such as a background process reporting that it finished, shows on its own again instead of folding into the step group, as before 0.17.6. That change was a guess at the split step groups below and did not fix them.
+- `@` file mentions no longer follow symbolic links by default. A link to a large directory outside the workspace, or a link loop, could make the search slow or fill it with duplicates. Turn `frostpi.composer.fileMentions.followSymlinks` on to follow them again.
+
+### Fixed
+
+- A reply in which a model ran tool calls fell apart into many separate turns once Pi saved it: each turn held one or two steps, so the step groups looked split, or a lone step showed unfolded. It showed when a tab was reopened, or when you came back to a tab after the reply finished. It happened with models that report a normal stop together with their tool calls, as Gemini does behind an OpenAI-compatible endpoint. Pi runs those calls and continues, and FrostPi now keeps them in the same turn.
+
+### Performance
+
+- Long sessions keep VS Code responsive while Pi works. Each update of a running reply sent the whole turn to the session's view again, every step and its output included, and the view rendered every step again; in a turn of 150 steps that was about 400 KB some 40 times a second. Now only the steps that changed are sent and rendered, about 2 KB per update. Measured on a 150-step turn with steps unfolded, an update went from about 32 ms to 6 ms of the view's time.
+- Switching to a session tab no longer rebuilds its whole conversation. A tab in the background is not updated while hidden, as before, and when you come back it receives only what changed meanwhile instead of the entire conversation. A session view whose session did not change no longer receives an update every time another session does.
+
+## [0.17.8] - 2026-11-18
+
+### Fixed
+
+- `@` file mentions find files whose name contains what you type in very large workspaces too. FrostPi searched the workspace again with `fd` for every keystroke, and in a large tree that search could run out of time before reaching the file, or stop at its result cap. It now lists the workspace once and matches the list as you type; the list is refreshed in the background every 20 seconds while you use `@`. The first `@` in a session still searches the old way while the list is built.
+
+## [0.17.7] - 2026-11-18
+
+### Added
+
+- Session editor tabs come back after VS Code restarts, in the tab groups and order they had. A tab's session starts when the tab is first shown. A temporary session's tab does not come back, since nothing of that session was saved.
+- Fork the message you just sent while Pi is still replying to it. The fork keeps the conversation before that message and puts the message back in the new session's Composer, so the reply in progress is not part of it. Before, **Fork** appeared on that message only once the reply had finished.
+
+### Changed
+
+- Includes upstream FrostPi 0.16.7, listed under that version below. It adds terminal-style cards for PowerShell tool calls, AVIF and BMP images in the conversation, and fixes for copying selected text with `Ctrl+C` and for hidden action buttons that caught clicks. Its security fixes are this fork's own from 0.17.0.
+
+## [0.17.6] - 2026-11-16
+
+### Fixed
+
+- A turn in which an extension posted messages while Pi worked, such as a background process reporting that it finished, folded into many small step groups, one between each pair of messages. Such a message now folds into the group it arrived in, and the group's summary names it. A message that arrives outside a group, or beside a single step, still shows on its own.
+
+## [0.17.5] - 2026-11-15
+
+### Added
+
+- You can keep typing while Pi compacts the context. A prompt sent during compaction waits as a pending Steer or Queue message and goes to Pi when compaction ends, as in Pi's terminal. It used to be refused, and the Composer was disabled. **Restore all** takes messages waiting for a `/compact` back into the Composer, images included, while compaction still runs. During Pi's automatic compaction it stays unavailable, because Pi may already have picked up a queued message. Stopping the compaction drops waiting messages, as Stop does with a queue. FrostPi's own commands such as `/clear` still wait for compaction to finish.
+- Stop a session without closing it: its Pi process ends and it stays in the list, ready to start again when you select it, send a prompt or choose **Start session**. Use the stop button on its row in the session list, **Stop session** in the `…` menu, or **FrostPi: Stop Session**, which is also in a session tab's title bar menu.
+- Delete a session: **Delete session** stops it and removes its Pi session file, to the trash where possible, after confirmation. It is in the same places, with a trash icon in the session list, and as **FrostPi: Delete Session**. Forks of the session keep their own files.
+- Right-click a link in a message to copy it: **Copy Link Address** for a web link, **Copy Path** for a file link, which copies the full path with its line. VS Code's own **Copy** only copies selected text, so it copied nothing from a link.
+- The page shown when no session is open offers **Temporary session**, a conversation that is never saved, next to **New session** and **Resume session**.
+- A temporary session can start directly in an editor tab: from the crossed-eye button beside **New session in editor tab** in the sidebar's `+` menu, from the new crossed-eye button in a session tab, by holding Alt while clicking the `+` in the editor title bar, from that title bar's `…` menu, or with **FrostPi: New Temporary Session in Editor Tab**. **FrostPi: New Temporary Session** starts one in the sidebar.
+
+### Fixed
+
+- Clicking a web link in a message opened it in the browser and then also showed VS Code's dialog asking whether to open, copy or cancel it. The link now just opens.
+- A prompt sent to a session that had stopped or failed could be refused with "Wait for conversation history to finish loading" while FrostPi started it again. The prompt now waits for the history and is sent.
+
+### Changed
+
+- **FrostPi: Stop Active Session** is now called **FrostPi: Stop Response**. It stops the running reply, as before; **FrostPi: Stop Session** is the new command that ends the Pi process.
+- The sidebar's `+` menu is one flat list: **New session**, **New session in editor tab**, **New session with arguments…** and **Resume session**. The two new-session entries each end in a crossed-eye button that starts the temporary variant. The arrow that expanded more ways to start is gone.
+- The badge beside a temporary session's title reads **Temporary**. It was in Chinese (临时).
+- Includes upstream FrostPi 0.16.6, listed under that version below. In VS Code that adds the link target preview and one **Reasoning** entry for adjacent thinking blocks.
+- Blank reasoning blocks are now skipped by upstream's fix from 0.16.6, which replaces this fork's own from 0.17.2. One difference: reasoning a model keeps private no longer shows a **Thinking** row while the model reasons. The running turn's timer still shows that it is working.
+
+## [0.17.4] - 2026-11-14
+
+### Fixed
+
+- `@` file mentions find files whose name contains what you type, also in large workspaces. The fuzzy search used to stop at its first 500 matches, which could all be unrelated paths, so typing part of a file's name could miss it.
+
+## [0.17.2] - 2026-11-13
+
+### Fixed
+
+- Reasoning a model keeps private no longer leaves an empty **Reasoning** row. OpenAI models, for example, often reason without a summary. The row says **Thinking** while the model reasons and goes away once it moves on, as in Pi's terminal.
+
+## [0.17.1] - 2026-11-13
+
+### Added
+
+- The sidebar's session has a rename button next to its title, and double-clicking the title renames it too.
+- `/name <name>` and `/alias <name>` rename the session from the Composer, also while Pi is running a turn. Without a name they ask for one.
+- `/reload` reloads Pi's extensions, skills, prompt templates, themes and context files in the running session, like `/reload` in Pi's terminal UI. In RPC mode Pi used to receive it as an ordinary prompt.
+- New setting `frostpi.session.closeWithEditorTab`: closing a session's editor tab also closes the session. Off by default.
+
+### Fixed
+
+- Opening a session in an editor tab from the session list failed with "The Webview action does not target the Session displayed by this surface" until that session had been shown in the sidebar. A restored session opened this way now also starts and loads its history.
+- A model set in `frostpi.pi.arguments` (`--model`, `--provider`, `--thinking`) applies to new conversations only. Pi used to apply it to every resumed session too, replacing the model that session was using.
+- A reasoning row no longer looks empty after the model finishes thinking: it shows one line of its content beside its title, and an opened reasoning row stays open when the next step folds it into a group.
+
+### Changed
+
+- A finished turn no longer collapses into one **Worked** summary. Each run of tool calls and reasoning folds into its own row, and replies between runs stay visible. `frostpi.conversation.collapseTurnTrace` controls this for finished turns.
+- A long session opens on its part since the last compaction, or on its recent prompts when it has none, with **Load full history** to see everything. Sessions larger than 8 MiB used to open with no history at all.
+- Fork works while a reply is running. FrostPi forks in a separate Pi process, so the reply keeps going.
+
+## [0.17.0] - 2026-11-12
+
+### Added
+
+- Start a session directly in an editor tab with **FrostPi: New Session in Editor Tab**, the sidebar's New session menu, or the `+` button of a session tab. From a session tab the new one opens in the same tab group and working directory. The sidebar keeps its own selection.
+- Rename a session from its editor tab: click the title in the tab's new header, or run **FrostPi: Rename Session**. This also works while Pi is running a turn. Renaming used to be possible only from the sidebar.
+- `/clear` starts a new conversation in the same session view and keeps the model, thinking level and Pi process. The earlier conversation stays in Pi's session history for **Resume session**.
+- `/rewind` lists earlier prompts and returns the conversation to just before the one you pick, with that prompt back in the Composer. It uses Pi's session tree, so the path you left remains available; files on disk are not restored.
+- `/btw <question>` asks a side question about the current conversation without adding it to the conversation, also while Pi is running a turn. The answer appears in a dismissible card and is never saved. It follows Pi's `images.blockImages` setting; other Pi extensions' request hooks do not run for it.
+- Focus view, on by default: each run of tool calls and reasoning folds into one expandable row while a turn is running, and replies stay visible. Switch with **FrostPi: Toggle Focus View** or `frostpi.conversation.focusView`.
+
+### Changed
+
+- `frostpi.conversation.collapseTurnTrace` now applies as soon as it changes instead of at the next session start.
+
+### Security
+
+- Update the rendering libraries to releases that fix published advisories: Mermaid 11.16.1 (a crafted diagram could change shared JavaScript object defaults or hang rendering), markdown-it 14.3.3 (a malformed link reference could freeze the chat for seconds), DOMPurify 3.4.17 and KaTeX 0.18.2.
+- Stop Mermaid diagrams from contacting remote servers. A diagram could previously load remote images or style-sheet resources while it rendered, without `Load image`, which let message content report to a server of its choice. The Webview no longer has permission to load anything remote; `Load image` now has the Extension Host fetch that one image, over HTTPS only, through the configured FrostPi proxy and within the attachment size limit.
+- Keep `/editor` drafts private on shared machines: the temporary draft now lives in its own owner-only directory instead of a world-readable file in the system temporary directory, and is removed together with it.
+- Leave Pi's stderr out of exported diagnostics. The export now states only how much was captured, since stderr can contain prompts or credentials in forms no redaction recognizes; the session's error display and the FrostPi output channel still show it. Redaction of the remaining text also covers JSON fields, headers, command-line flags, URL query secrets, private keys and common provider token formats.
+- On Windows, refuse Markdown image paths that name a network share or device (`\\server\share`, `file://server/…`), which were opened automatically and could send the user's Windows credentials to a server chosen by message content.
 
 ## [0.16.7] - 2026-11-16
 
@@ -668,10 +799,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add editor context capture, file navigation, Git-base diffs, diagnostics export, CSP, and trusted-workspace constraints.
 - Add production builds, tests, VSIX verification, release scripts, and maintenance documentation.
 
-[Unreleased]: https://github.com/frostime/pi-vscode-ui/compare/v0.17.3...HEAD
-[0.17.3]: https://github.com/frostime/pi-vscode-ui/compare/v0.17.2...v0.17.3
-[0.17.1]: https://github.com/frostime/pi-vscode-ui/compare/v0.17.0...v0.17.1
-[0.17.0]: https://github.com/frostime/pi-vscode-ui/compare/v0.16.7...v0.17.0
+[Unreleased]: https://github.com/frostime/pi-vscode-ui/compare/v0.16.7...HEAD
 [0.16.7]: https://github.com/frostime/pi-vscode-ui/compare/v0.16.6...v0.16.7
 [0.16.6]: https://github.com/frostime/pi-vscode-ui/compare/v0.16.5...v0.16.6
 [0.16.5]: https://github.com/frostime/pi-vscode-ui/compare/v0.16.4...v0.16.5

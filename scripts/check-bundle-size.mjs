@@ -6,8 +6,10 @@ import { root } from "./lib.mjs";
 const budgets = new Map([
   ["apps/vscode/dist/extension/extension.cjs", 1_200_000],
   // CodeMirror composer and completion runtime; Session Tab header, side questions and focus view.
-  ["apps/vscode/dist/webview/webview.js", 870_000],
-  ["apps/vscode/dist/webview/webview.css", 165_000],
+  // This fork carries features upstream has not merged, so both Webview budgets sit above
+  // upstream's 870_000 and 165_000.
+  ["apps/vscode/dist/webview/webview.js", 890_000],
+  ["apps/vscode/dist/webview/webview.css", 170_000],
 ]);
 let failed = false;
 for (const [relative, budget] of budgets) {
