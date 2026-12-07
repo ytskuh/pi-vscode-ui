@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.16] - 2026-12-07
+
 ### Changed
 
 - Includes upstream FrostPi 0.17.3 (67c4713), merged in. New beyond 0.17.15: Up and Down at the start of the Composer recall earlier prompts of the current conversation branch, and going past the newest one brings your draft back; images in tool results show under an **Images** tab in the tool card and load when viewed; a badge beside **Usage** shows the average output speed of the current or last model request; conversations in VS Code fill the width of the view instead of stopping at 960px, and the new `frostpi.conversation.maxWidth` setting (`100%` by default, for example `75%` or `960px`) caps it; model names use the free space in the Composer toolbar; and once **Usage** has been opened, the selected provider's usage refreshes five minutes after each query. Desktop also gets optional Windows notifications and sidebar session lamps that match the conversation header.
