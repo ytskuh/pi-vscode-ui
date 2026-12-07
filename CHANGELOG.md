@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Includes upstream FrostPi 0.17.3 (67c4713), merged in. New beyond 0.17.15: Up and Down at the start of the Composer recall earlier prompts of the current conversation branch, and going past the newest one brings your draft back; images in tool results show under an **Images** tab in the tool card and load when viewed; a badge beside **Usage** shows the average output speed of the current or last model request; conversations in VS Code fill the width of the view instead of stopping at 960px, and the new `frostpi.conversation.maxWidth` setting (`100%` by default, for example `75%` or `960px`) caps it; model names use the free space in the Composer toolbar; and once **Usage** has been opened, the selected provider's usage refreshes five minutes after each query. Desktop also gets optional Windows notifications and sidebar session lamps that match the conversation header.
 
+### Fixed
+
+- Two computers on the same remote folder no longer make each other's session list save fail. Both wrote the same temporary file, and the save that came second failed with a file-not-found error. (upstream review of pull request #45)
+- A session list that cannot be saved no longer stops a session from starting. With a full or read-only disk, a new session, a resumed one and switching to another session failed before Pi started. FrostPi now logs the error, warns once and carries on. (upstream review of pull request #45)
+- Closing VS Code waits for session list saves that are still running, so the last change to the list is not lost. (upstream review of pull request #45)
+
 ## [0.17.15] - 2026-12-01
 
 ### Added
