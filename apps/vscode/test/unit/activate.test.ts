@@ -20,7 +20,12 @@ vi.mock("vscode", async () => {
   const disposable = { dispose() {} };
   return {
     ...vscodeStorageModule,
-    window: { ...vscodeStorageModule.window, registerWebviewViewProvider: () => disposable },
+    window: {
+      ...vscodeStorageModule.window,
+      registerWebviewViewProvider: () => disposable,
+      // This fork restores Session Tabs after a restart, which upstream's activation does not do.
+      registerWebviewPanelSerializer: () => disposable,
+    },
     workspace: {
       ...vscodeStorageModule.workspace,
       onDidChangeConfiguration: () => disposable,
