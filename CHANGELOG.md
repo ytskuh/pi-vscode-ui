@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.17] - 2026-12-19
+
 ### Changed
 
 - Includes upstream FrostPi 0.18.1 (21f8fb1), merged in. New beyond 0.17.16: explicit file and selection references show as editable tags in the Composer and as clickable file links in sent messages; pending **Steer** and **Queue** messages dock in a compact, collapsible panel above the Composer instead of at the bottom of the transcript; long extension request titles keep a 3.5-line preview with an expand toggle; the start page groups **New session** with a temporary-session button and **Resume session** beside them; the metrics row above the Composer sits on one baseline and a ready Session's lamp is dimmer than a running one's; plain conversations no longer load KaTeX or extended code highlighting, so the first formula or extended-language code block may briefly show its source before it is formatted. Desktop ships only as the signed MSI, defaults to the GitHub theme, reports settled runs in system notifications again and restores the login PATH after an in-app update.
