@@ -237,6 +237,7 @@ Common settings include:
 - `frostpi.composer.fileMentions.respectSearchExclude`
 - `frostpi.composer.fileMentions.respectIgnoreFiles`
 - `frostpi.composer.fileMentions.followSymlinks`
+- `frostpi.composer.fileMentions.indexCache`
 - `frostpi.attachments.maxImageBytes`
 - `frostpi.questionTool.enabled`
 - `frostpi.network.proxy.mode`
