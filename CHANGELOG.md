@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.18] - 2026-12-29
+
 ### Added
 
 - From upstream FrostPi 0.19.0: **Session Context**, opened from the context indicator, shows the session's system prompt, tools and skills, also while Pi is replying.
