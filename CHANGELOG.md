@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.19] - 2026-12-31
+
 ### Changed
 
 - Includes upstream FrostPi 0.19.2 (5ffb3c2). The slash command menu groups commands by source; select a group to jump to its first command without leaving the editor. On Desktop, the top bar no longer shows New and Resume when the sidebar is hidden; both are in the Sessions header, under Projects.
